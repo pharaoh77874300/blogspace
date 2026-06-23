@@ -1,0 +1,164 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = 
+ record {
+   displayName: text;
+   joinedAt: Timestamp;
+   role: PostRole;
+ };
+type UserId = principal;
+type UpdatePostInput = 
+ record {
+   content: text;
+   photos: vec ExternalBlob;
+   status: PostStatus;
+   tags: vec text;
+   title: text;
+ };
+type Timestamp = int;
+type PostStatus = 
+ variant {
+   draft;
+   published;
+ };
+type PostRole = 
+ variant {
+   admin;
+   owner;
+   viewer;
+ };
+type PostId = nat;
+type ListPostsFilter = 
+ record {
+   page: nat;
+   pageSize: nat;
+   search: opt text;
+   sortBy: variant {
+             mostLiked;
+             mostViewed;
+             newest;
+             oldest;
+           };
+   status: opt PostStatus;
+   tag: opt text;
+ };
+type ExternalBlob = blob;
+type CreatePostInput = 
+ record {
+   content: text;
+   photos: vec ExternalBlob;
+   status: PostStatus;
+   tags: vec text;
+   title: text;
+ };
+type CommentId = nat;
+type Comment = 
+ record {
+   authorId: UserId;
+   content: text;
+   createdAt: Timestamp;
+   id: CommentId;
+   parentCommentId: opt CommentId;
+   postId: PostId;
+ };
+type BulkAction = 
+ variant {
+   delete;
+   publish;
+   unpublish;
+ };
+type BlogPostPublic = 
+ record {
+   authorId: text;
+   content: text;
+   createdAt: Timestamp;
+   id: PostId;
+   likeCount: nat;
+   photos: vec ExternalBlob;
+   status: PostStatus;
+   tags: vec text;
+   title: text;
+   updatedAt: Timestamp;
+   viewCount: nat;
+ };
+type AssignRoleInput = 
+ record {
+   role: PostRole;
+   user: UserId;
+ };
+type AdminStats = 
+ record {
+   draftPosts: nat;
+   publishedPosts: nat;
+   totalComments: nat;
+   totalPosts: nat;
+   totalUsers: nat;
+ };
+type AddCommentInput = 
+ record {
+   content: text;
+   parentCommentId: opt CommentId;
+   postId: PostId;
+ };
+type ActivityEvent = 
+ record {
+   actorName: text;
+   eventType: text;
+   targetTitle: text;
+   timestamp: int;
+ };
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControl: () -> ();
+  addComment: (input: AddCommentInput) -> (CommentId);
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  assignRole: (input: AssignRoleInput) -> ();
+  bulkPostAction: (ids: vec PostId, action: BulkAction) -> ();
+  createPost: (input: CreatePostInput) -> (PostId);
+  deleteComment: (commentId: CommentId) -> ();
+  deletePost: (id: PostId) -> ();
+  getActivityFeed: () -> (vec ActivityEvent) query;
+  getAdminStats: () -> (AdminStats) query;
+  getAllNotifications: () -> (vec ActivityEvent) query;
+  getCallerUserProfile: () -> (opt UserProfile);
+  getCallerUserRole: () -> (UserRole) query;
+  getPost: (id: PostId) -> (opt BlogPostPublic);
+  getUserProfile: (user: UserId) -> (opt UserProfile) query;
+  isCallerAdmin: () -> (bool) query;
+  listComments: (postId: PostId) -> (vec Comment) query;
+  listPosts: (filter: ListPostsFilter) -> (vec BlogPostPublic) query;
+  listUsers: () -> (vec record {
+                          UserId;
+                          UserProfile;
+                        }) query;
+  publishPost: (id: PostId) -> ();
+  saveCallerUserProfile: (profile: UserProfile) -> ();
+  seedSampleData: () -> ();
+  toggleLike: (postId: PostId) -> (bool);
+  updatePost: (id: PostId, input: UpdatePostInput) -> ();
+}

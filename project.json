@@ -1,0 +1,23 @@
+{
+  "overview": "BlogSpace is a role-restricted blog forum where only the owner and admins can publish articles. Visitors can browse, filter, and read blogs enriched with tags, @mentions, and photos.",
+  "features": [
+    "Role-based access — only owner/admin can create, edit, or delete posts",
+    "Rich-text blog editor with photo uploads, tag input, and @mention support",
+    "Public blog feed with tag filtering, search, and sorting",
+    "Comment section with nested replies and like/favorite toggles",
+    "Admin dashboard for blog moderation and user role management",
+    "Sample content enabled for instant demo experience"
+  ],
+  "category": "productivity",
+  "tags": [
+    "blog",
+    "forum",
+    "admin",
+    "role-based",
+    "tags",
+    "mentions",
+    "photos",
+    "internet-identity"
+  ],
+  "last_updated": "2026-04-11T13:24:50.841Z"
+}
